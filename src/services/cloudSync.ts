@@ -341,6 +341,20 @@ export function mergeCloudAndLocal(
   user: User
 ): CloudGameState {
   if (!cloud) {
+    const localType = typeof local.localAccountType === 'string' ? local.localAccountType : '';
+    const localUid = typeof local.uid === 'string' ? local.uid : '';
+    const isGuestSeed =
+      localType === 'guest' ||
+      !localUid ||
+      localUid === 'local' ||
+      localUid === user.uid ||
+      /^\d{6,12}$/.test(localUid);
+    if (!isGuestSeed) {
+      return sanitizeStateForCloud(user, {
+        lang: local.lang,
+        settings: local.settings,
+      });
+    }
     return sanitizeStateForCloud(user, local);
   }
   const cleanCloud = sanitizeStateForCloud(user, cloud as Record<string, unknown>);

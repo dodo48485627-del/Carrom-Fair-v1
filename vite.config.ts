@@ -145,7 +145,7 @@ export default defineConfig(() => {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,jpg,jpeg,mp3,woff,woff2,json}'],
           globIgnores: ['**/assets/aistudio/**', '**/version.json'],
-          navigateFallbackDenylist: [/^\/api\//, /^\/download/],
+          navigateFallbackDenylist: [/^\/api\//, /^\/download/, /^\/__\//],
           runtimeCaching: [
             {
               urlPattern: /\/api\//,

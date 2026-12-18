@@ -115,8 +115,35 @@
       rematch_req: 'Opponent wants a rematch!',
       net_live: 'LIVE 1v1',
       g_signing: 'Signing in with Google...',
+      g_redirecting: 'Popup blocked — redirecting to Google...',
+      g_completing: 'Completing Google sign-in...',
+      g_cancelled: 'Google sign-in was cancelled.',
       g_fail: 'Google sign-in was cancelled or failed.',
       g_signed_out: 'Signed out successfully.',
+      g_try_redirect: 'Use Redirect Login',
+      g_retry: 'Try Again',
+      g_cancel: 'Cancel',
+      g_close: 'Close',
+      g_copy_domain: 'Copy Domain',
+      g_domain_copied: 'Domain copied!',
+      g_err_title: 'Google Sign-In Failed',
+      g_err_domain_t: 'Domain Not Authorized',
+      g_err_domain_m: 'This domain is not yet allowed in Firebase Auth. Open Firebase Console -> Authentication -> Settings -> Authorized domains and add the domain shown below:',
+      g_err_popup_t: 'Popup Blocked',
+      g_err_popup_m: 'Your browser or app blocked the Google login popup. Tap "Use Redirect Login" below, or enable pop-ups for this site.',
+      g_err_redirect_t: 'Redirect Login Incomplete',
+      g_err_redirect_m: 'Returning from Google login did not complete. This can happen if it was cancelled or browser cookies/storage are blocked. Try again below or open in Chrome.',
+      g_err_net_t: 'No Internet Connection',
+      g_err_net_m: 'Could not reach Google servers. Turn on mobile data or Wi-Fi and try again.',
+      g_err_storage_t: 'Cookies / Storage Blocked',
+      g_err_storage_m: 'Your browser or private mode is blocking storage needed for Google login. Enable cookies or use a regular Chrome tab.',
+      g_err_webview_t: 'In-App Browser Blocked',
+      g_err_webview_m: 'Google blocks login inside some embedded WebViews. Open this link in Chrome browser or use a Chrome Custom Tabs APK (PWABuilder).',
+      g_err_disabled_t: 'Account Disabled',
+      g_err_disabled_m: 'This Google account has been disabled.',
+      g_err_conflict_t: 'Sign-In Method Conflict',
+      g_err_conflict_m: 'An account with this email already exists using a different sign-in method.',
+      g_err_generic_m: 'Could not complete Google Sign-In. You can try Redirect Login or check the details below.',
       auth_req_online: 'Sign in with Google first to play online!',
       copy_game_link: 'Copy Game Link',
       copy_invite_link: 'Copy Invite Link',
@@ -192,8 +219,35 @@
       rematch_req: 'প্রতিপক্ষ রি-ম্যাচ খেলতে চায়!',
       net_live: 'লাইভ ১v১',
       g_signing: 'Google-এ সাইন-ইন হচ্ছে...',
+      g_redirecting: 'পপআপ আটকে গেছে — Google লগইন পেজে নেওয়া হচ্ছে...',
+      g_completing: 'Google সাইন-ইন সম্পন্ন হচ্ছে...',
+      g_cancelled: 'Google সাইন-ইন বাতিল করা হয়েছে।',
       g_fail: 'Google সাইন-ইন বাতিল বা ব্যর্থ হয়েছে।',
       g_signed_out: 'সফলভাবে লগআউট হয়েছে।',
+      g_try_redirect: 'Redirect দিয়ে লগইন করুন',
+      g_retry: 'আবার চেষ্টা করুন',
+      g_cancel: 'বাতিল',
+      g_close: 'বন্ধ করুন',
+      g_copy_domain: 'ডোমেইন কপি করুন',
+      g_domain_copied: 'ডোমেইন কপি হয়েছে!',
+      g_err_title: 'Google লগইন ব্যর্থ হয়েছে',
+      g_err_domain_t: 'ডোমেইন অনুমোদিত নয়',
+      g_err_domain_m: 'এই লিংক/ডোমেইনটি এখনো Firebase-এ অনুমোদিত নয়। Firebase Console > Authentication > Settings > Authorized domains-এ নিচের ডোমেইনটি যোগ করুন:',
+      g_err_popup_t: 'পপআপ আটকে গেছে',
+      g_err_popup_m: 'আপনার ব্রাউজার বা অ্যাপ পপআপ উইন্ডো আটকে দিয়েছে। নিচের "Redirect দিয়ে লগইন করুন" বাটনে চাপ দিন অথবা ব্রাউজারে Pop-ups অনুমতি দিন।',
+      g_err_redirect_t: 'লগইন সম্পূর্ণ হয়নি',
+      g_err_redirect_m: 'Google লগইন পেজ থেকে ফিরে আসার পর লগইন সম্পূর্ণ হয়নি। বাতিল করলে বা ব্রাউজারে কুকিজ/স্টোরেজ বন্ধ থাকলে এমন হতে পারে। আবার চেষ্টা করুন অথবা Chrome ব্যবহার করুন।',
+      g_err_net_t: 'ইন্টারনেট সংযোগ নেই',
+      g_err_net_m: 'Google সার্ভারে সংযোগ করা যায়নি। মোবাইল ডাটা বা Wi-Fi চালু করে আবার চেষ্টা করুন।',
+      g_err_storage_t: 'কুকিজ / স্টোরেজ বন্ধ',
+      g_err_storage_m: 'আপনার ব্রাউজার বা প্রাইভেট মোডে কুকিজ/স্টোরেজ বন্ধ থাকায় লগইন করা যায়নি। সাধারণ Chrome ব্রাউজারে কুকিজ চালু করে চেষ্টা করুন।',
+      g_err_webview_t: 'WebView-তে Google লগইন ব্লক',
+      g_err_webview_m: 'কিছু ইন-অ্যাপ WebView-তে Google লগইন ব্লক করে। গেমটি Chrome ব্রাউজার অথবা PWABuilder (Custom Tabs) অ্যাপ দিয়ে খুললে সহজেই লগইন হবে।',
+      g_err_disabled_t: 'অ্যাকাউন্ট নিষ্ক্রিয়',
+      g_err_disabled_m: 'এই Google অ্যাকাউন্টটি বর্তমানে নিষ্ক্রিয় করা হয়েছে।',
+      g_err_conflict_t: 'অন্য লগইন পদ্ধতি যুক্ত আছে',
+      g_err_conflict_m: 'এই ইমেইলের সাথে আগে থেকেই অন্য একটি সাইন-ইন পদ্ধতি যুক্ত রয়েছে।',
+      g_err_generic_m: 'Google লগইন সম্পন্ন করা যায়নি। নিচের "Redirect দিয়ে লগইন করুন" বাটনে চাপ দিয়ে চেষ্টা করতে পারেন।',
       auth_req_online: 'অনলাইনে খেলতে প্রথমে Google দিয়ে সাইন-ইন করুন!',
       copy_game_link: 'গেম লিংক কপি করুন',
       copy_invite_link: 'ইনভাইট লিংক কপি করুন',
@@ -269,8 +323,35 @@
       rematch_req: 'विपक्षी रीमैच चाहता है!',
       net_live: 'लाइव 1v1',
       g_signing: 'Google से साइन-इन हो रहा है...',
+      g_redirecting: 'पॉपअप ब्लॉक हो गया — Google पर रीडायरेक्ट किया जा रहा है...',
+      g_completing: 'Google साइन-इन पूरा हो रहा है...',
+      g_cancelled: 'Google साइन-इन रद्द किया गया।',
       g_fail: 'Google साइन-इन रद्द या विफल हुआ।',
       g_signed_out: 'लॉग आउट हो गया।',
+      g_try_redirect: 'रीडायरेक्ट से लॉगिन करें',
+      g_retry: 'फिर से प्रयास करें',
+      g_cancel: 'रद्द करें',
+      g_close: 'बंद करें',
+      g_copy_domain: 'डोमेन कॉपी करें',
+      g_domain_copied: 'डोमेन कॉपी हो गया!',
+      g_err_title: 'Google लॉगिन विफल',
+      g_err_domain_t: 'डोमेन अधिकृत नहीं है',
+      g_err_domain_m: 'यह डोमेन अभी Firebase में अनुमोदित नहीं है। Firebase Console > Authentication > Settings > Authorized domains में नीचे दिया डोमेन जोड़ें:',
+      g_err_popup_t: 'पॉपअप ब्लॉक किया गया',
+      g_err_popup_m: 'आपके ब्राउज़र या ऐप ने पॉपअप रोक दिया है। नीचे "रीडायरेक्ट से लॉगिन करें" दबाएँ या पॉपअप की अनुमति दें।',
+      g_err_redirect_t: 'रीडायरेक्ट लॉगिन अधूरा रहा',
+      g_err_redirect_m: 'Google लॉगिन पेज से लौटने पर साइन-इन पूरा नहीं हुआ। यदि कुकीज़/स्टोरेज ब्लॉक हैं तो Chrome में खोलकर प्रयास करें।',
+      g_err_net_t: 'इंटरनेट कनेक्शन नहीं है',
+      g_err_net_m: 'Google सर्वर से कनेक्ट नहीं हो सका। इंटरनेट चालू करके फिर प्रयास करें।',
+      g_err_storage_t: 'कुकीज़ / स्टोरेज बंद हैं',
+      g_err_storage_m: 'ब्राउज़र या प्राइवेट मोड में कुकीज़/स्टोरेज बंद हैं। सामान्य Chrome में कुकीज़ चालू करके प्रयास करें।',
+      g_err_webview_t: 'WebView में लॉगिन ब्लॉक',
+      g_err_webview_m: 'कुछ इन-ऐप WebView में Google लॉगिन ब्लॉक रहता है। इसे Chrome या Chrome Custom Tabs APK से खोलें।',
+      g_err_disabled_t: 'अकाउंट बंद है',
+      g_err_disabled_m: 'यह Google अकाउंट निष्क्रिय कर दिया गया है।',
+      g_err_conflict_t: 'अन्य लॉगिन विधि मौजूद',
+      g_err_conflict_m: 'इस ईमेल से पहले से कोई अन्य साइन-इन विधि जुड़ी है।',
+      g_err_generic_m: 'Google लॉगिन पूरा नहीं हो सका। नीचे "रीडायरेक्ट से लॉगिन करें" से प्रयास करें।',
       auth_req_online: 'ऑनलाइन खेलने के लिए पहले Google से साइन-इन करें!',
       copy_game_link: 'गेम लिंक कॉपी करें',
       copy_invite_link: 'इनवाइट लिंक कॉपी करें',
@@ -346,8 +427,35 @@
       rematch_req: 'الخصم يطلب إعادة المباراة!',
       net_live: 'مباشر 1v1',
       g_signing: 'جاري تسجيل الدخول عبر Google...',
+      g_redirecting: 'تم حظر النافذة المنبثقة — جارٍ التحويل إلى Google...',
+      g_completing: 'جارٍ إكمال تسجيل الدخول...',
+      g_cancelled: 'تم إلغاء تسجيل الدخول عبر Google.',
       g_fail: 'تم إلغاء أو فشل تسجيل الدخول.',
       g_signed_out: 'تم تسجيل الخروج.',
+      g_try_redirect: 'تسجيل الدخول بإعادة التوجيه',
+      g_retry: 'حاول مرة أخرى',
+      g_cancel: 'إلغاء',
+      g_close: 'إغلاق',
+      g_copy_domain: 'نسخ النطاق',
+      g_domain_copied: 'تم نسخ النطاق!',
+      g_err_title: 'فشل تسجيل الدخول عبر Google',
+      g_err_domain_t: 'النطاق غير مصرح به',
+      g_err_domain_m: 'هذا النطاق غير مضاف في Firebase Auth. أضف النطاق التالي في Firebase Console > Authentication > Settings > Authorized domains:',
+      g_err_popup_t: 'النافذة المنبثقة محظورة',
+      g_err_popup_m: 'قام المتصفح أو التطبيق بحظر النافذة المنبثقة. اضغط على "تسجيل الدخول بإعادة التوجيه" أدناه أو اسمح بالنوافذ المنبثقة.',
+      g_err_redirect_t: 'لم يكتمل تسجيل الدخول',
+      g_err_redirect_m: 'لم يكتمل تسجيل الدخول بعد العودة من Google. تأكد من تفعيل ملفات تعريف الارتباط أو افتح اللعبة في Chrome.',
+      g_err_net_t: 'لا يوجد اتصال بالإنترنت',
+      g_err_net_m: 'تعذر الاتصال بخوادم Google. فعّل الإنترنت وحاول مرة أخرى.',
+      g_err_storage_t: 'التخزين / ملفات الارتباط محظورة',
+      g_err_storage_m: 'التصفح الخفي أو المتصفح يمنع التخزين اللازم لتسجيل الدخول. استخدم متصفح Chrome العادي.',
+      g_err_webview_t: 'تم الحظر داخل WebView',
+      g_err_webview_m: 'قد تحظر Google تسجيل الدخول داخل WebView المدمج. افتح الرابط في Chrome أو استخدم تطبيق Custom Tabs.',
+      g_err_disabled_t: 'الحساب معطّل',
+      g_err_disabled_m: 'تم تعطيل حساب Google هذا.',
+      g_err_conflict_t: 'تعارض في طريقة الدخول',
+      g_err_conflict_m: 'هذا البريد الإلكتروني مرتبط بالفعل بطريقة تسجيل دخول أخرى.',
+      g_err_generic_m: 'تعذر إكمال تسجيل الدخول. يمكنك تجربة خيار إعادة التوجيه أدناه.',
       auth_req_online: 'سجّل الدخول بحساب Google أولاً للعب أونلاين!',
       copy_game_link: 'نسخ رابط اللعبة',
       copy_invite_link: 'نسخ رابط الدعوة',
@@ -534,6 +642,7 @@
 
     return {
       uid: uid,
+      localAccountType: curAcc ? String(curAcc.type || 'guest') : 'none',
       displayName: name,
       photoURL: window.GameGooglePhoto || (authState.user && authState.user.photoURL) || '',
       avatarId: 'av' + avIdx,
@@ -744,17 +853,218 @@
     }
   }
 
-  function startGoogleSignIn() {
-    if (pendingGoogleLogin) return;
-    pendingGoogleLogin = true;
+  var slowAuthTimer = 0;
+  var authErrPop = null;
+
+  function ensureConnectingFallbackBar() {
+    var cn = $('connecting');
+    var st = cn && cn.querySelector('.cn-st');
+    if (!cn || !st) return null;
+    var bar = $('cnFbBar');
+    if (bar) return bar;
+    bar = document.createElement('div');
+    bar.id = 'cnFbBar';
+    bar.className = 'cn-fb';
+    bar.innerHTML =
+      '<div class="cn-fb-row">' +
+        '<button type="button" class="cn-fb-btn" id="cnFbRedirect"></button>' +
+        '<button type="button" class="cn-fb-btn sec" id="cnFbCancel"></button>' +
+      '</div>';
+    st.appendChild(bar);
+    bar.querySelector('#cnFbRedirect').onclick = function () {
+      pendingGoogleLogin = false;
+      startGoogleSignIn('redirect');
+    };
+    bar.querySelector('#cnFbCancel').onclick = function () {
+      hideAuthConnecting();
+      postParent({ type: 'cf:auth_cancel' });
+    };
+    return bar;
+  }
+
+  function showAuthConnecting(textKey) {
     var cn = $('connecting'), cnTxt = $('cnTxt');
+    var bar = ensureConnectingFallbackBar();
+    if (bar) {
+      bar.querySelector('#cnFbRedirect').textContent = tt('g_try_redirect');
+      bar.querySelector('#cnFbCancel').textContent = tt('g_cancel');
+    }
     if (cn && cnTxt) {
-      cnTxt.textContent = tt('g_signing');
+      cnTxt.textContent = tt(textKey || 'g_signing');
+      cn.classList.remove('cf-slow');
       cn.classList.add('on');
       cn.setAttribute('aria-hidden', 'false');
     }
+    clearTimeout(slowAuthTimer);
+    slowAuthTimer = setTimeout(function () {
+      if (pendingGoogleLogin && cn && cn.classList.contains('on')) {
+        cn.classList.add('cf-slow');
+      }
+    }, 6500);
+  }
+
+  function hideAuthConnecting() {
+    pendingGoogleLogin = false;
+    clearTimeout(slowAuthTimer);
+    slowAuthTimer = 0;
+    var cn = $('connecting');
+    if (cn) {
+      cn.classList.remove('on');
+      cn.classList.remove('cf-slow');
+      cn.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function describeAuthError(msg) {
+    var code = String((msg && msg.errorCode) || '').toLowerCase();
+    var raw = String((msg && msg.error) || '');
+    var domain = String((msg && msg.domain) || (window.location && window.location.hostname) || '');
+    var titleKey = 'g_err_title';
+    var msgKey = 'g_err_generic_m';
+    var showDomain = false;
+    var canRedirect = Boolean(msg && msg.canTryRedirect);
+
+    if (code === 'auth/unauthorized-domain' || raw.indexOf('unauthorized-domain') >= 0) {
+      titleKey = 'g_err_domain_t';
+      msgKey = 'g_err_domain_m';
+      showDomain = Boolean(domain);
+      canRedirect = false;
+    } else if (code === 'auth/disallowed-useragent' || /disallowed_useragent/i.test(raw)) {
+      titleKey = 'g_err_webview_t';
+      msgKey = 'g_err_webview_m';
+      canRedirect = false;
+    } else if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      titleKey = 'g_err_popup_t';
+      msgKey = 'g_err_popup_m';
+      canRedirect = true;
+    } else if (code === 'auth/redirect-incomplete' || code === 'auth/redirect-blocked' || code === 'auth/missing-initial-state') {
+      titleKey = 'g_err_redirect_t';
+      msgKey = 'g_err_redirect_m';
+      canRedirect = true;
+    } else if (code === 'auth/network-request-failed' || !isDeviceOnline()) {
+      titleKey = 'g_err_net_t';
+      msgKey = 'g_err_net_m';
+      canRedirect = false;
+    } else if (code === 'auth/web-storage-unsupported') {
+      titleKey = 'g_err_storage_t';
+      msgKey = 'g_err_storage_m';
+      canRedirect = false;
+    } else if (code === 'auth/user-disabled') {
+      titleKey = 'g_err_disabled_t';
+      msgKey = 'g_err_disabled_m';
+      canRedirect = false;
+    } else if (code === 'auth/account-exists-with-different-credential') {
+      titleKey = 'g_err_conflict_t';
+      msgKey = 'g_err_conflict_m';
+      canRedirect = false;
+    }
+
+    return {
+      title: tt(titleKey),
+      body: tt(msgKey),
+      domain: showDomain ? domain : '',
+      code: code || 'auth/unknown',
+      canRedirect: canRedirect
+    };
+  }
+
+  function showAuthErrorModal(msg) {
+    var info = describeAuthError(msg);
+    if (!authErrPop) {
+      authErrPop = document.createElement('div');
+      authErrPop.id = 'authErrPop';
+      authErrPop.className = 'cf-pop';
+      authErrPop.setAttribute('aria-hidden', 'true');
+      authErrPop.innerHTML =
+        '<div class="cf-card">' +
+          '<button type="button" class="cf-x" id="authErrClose" aria-label="Close">&#10005;</button>' +
+          '<h3 class="cf-title" id="authErrTitle"></h3>' +
+          '<div class="cf-body" id="authErrBody"></div>' +
+        '</div>';
+      document.body.appendChild(authErrPop);
+      authErrPop.querySelector('#authErrClose').onclick = function () { closeModal(authErrPop); };
+      authErrPop.onclick = function (e) { if (e.target === authErrPop) closeModal(authErrPop); };
+    }
+    authErrPop.querySelector('#authErrTitle').textContent = info.title;
+    var body = authErrPop.querySelector('#authErrBody');
+    body.innerHTML = '';
+
+    var p = document.createElement('p');
+    p.className = 'cf-err-msg';
+    p.textContent = info.body;
+    body.appendChild(p);
+
+    if (info.domain) {
+      var domBox = document.createElement('div');
+      domBox.className = 'cf-err-domain';
+      domBox.textContent = info.domain;
+      body.appendChild(domBox);
+    }
+
+    var codeBox = document.createElement('div');
+    codeBox.className = 'cf-err-code';
+    codeBox.textContent = info.code;
+    body.appendChild(codeBox);
+
+    var actions = document.createElement('div');
+    actions.className = 'cf-err-actions';
+
+    if (info.domain) {
+      var cpBtn = document.createElement('button');
+      cpBtn.type = 'button';
+      cpBtn.className = 'cf-btn gd';
+      cpBtn.textContent = tt('g_copy_domain');
+      cpBtn.onclick = function () { copyText(info.domain, tt('g_domain_copied')); };
+      actions.appendChild(cpBtn);
+    }
+
+    if (info.canRedirect) {
+      var rdBtn = document.createElement('button');
+      rdBtn.type = 'button';
+      rdBtn.className = 'cf-btn gd';
+      rdBtn.textContent = tt('g_try_redirect');
+      rdBtn.onclick = function () {
+        closeModal(authErrPop);
+        startGoogleSignIn('redirect');
+      };
+      actions.appendChild(rdBtn);
+    }
+
+    if (!info.domain) {
+      var rtBtn = document.createElement('button');
+      rtBtn.type = 'button';
+      rtBtn.className = 'cf-btn gr';
+      rtBtn.textContent = tt('g_retry');
+      rtBtn.onclick = function () {
+        closeModal(authErrPop);
+        startGoogleSignIn('popup');
+      };
+      actions.appendChild(rtBtn);
+    }
+
+    var clBtn = document.createElement('button');
+    clBtn.type = 'button';
+    clBtn.className = 'cf-btn pu';
+    clBtn.textContent = tt('g_close');
+    clBtn.onclick = function () { closeModal(authErrPop); };
+    actions.appendChild(clBtn);
+
+    body.appendChild(actions);
+    openModal(authErrPop);
+  }
+
+  function startGoogleSignIn(mode) {
+    if (pendingGoogleLogin) return;
+    if (!isDeviceOnline()) {
+      showAuthErrorModal({ errorCode: 'auth/network-request-failed' });
+      return;
+    }
+    var authMode = mode === 'redirect' ? 'redirect' : 'popup';
+    pendingGoogleLogin = true;
+    showAuthConnecting(authMode === 'redirect' ? 'g_redirecting' : 'g_signing');
     postParent({
       type: 'cf:auth_google',
+      mode: authMode,
       localState: collectState(),
       pendingRewards: getPendingOfflineRewards()
     });
@@ -812,7 +1122,7 @@
 
     var gBtn = $('googleBtn');
     if (gBtn) {
-      gBtn.onclick = startGoogleSignIn;
+      gBtn.onclick = function () { startGoogleSignIn('popup'); };
     }
 
     var stAcc = $('stAcc');
@@ -3296,15 +3606,29 @@
     if (!msg || typeof msg !== 'object') return;
 
     switch (msg.type) {
+      case 'cf:auth_status': {
+        pendingGoogleLogin = true;
+        if (msg.status === 'redirecting') {
+          showAuthConnecting('g_redirecting');
+        } else if (msg.status === 'completing_redirect') {
+          showAuthConnecting('g_completing');
+        } else {
+          showAuthConnecting('g_signing');
+        }
+        break;
+      }
+
       case 'cf:auth_state':
       case 'cf:auth_result': {
-        if (pendingGoogleLogin) {
-          pendingGoogleLogin = false;
-          var cn = $('connecting');
-          if (cn) { cn.classList.remove('on'); cn.setAttribute('aria-hidden', 'true'); }
+        if (pendingGoogleLogin || ($('connecting') && $('connecting').classList.contains('on'))) {
+          hideAuthConnecting();
         }
         if (msg.type === 'cf:auth_result' && !msg.ok) {
-          if (!msg.cancelled) showToast(tt('g_fail'));
+          if (msg.cancelled) {
+            showToast(tt('g_cancelled'));
+          } else {
+            showAuthErrorModal(msg);
+          }
           return;
         }
         authState.signedIn = Boolean(msg.signedIn);

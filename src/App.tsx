@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type User,
+  type UserCredential,
+} from 'firebase/auth';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -17,9 +25,137 @@ import {
   type OfflineRewardInput,
 } from './services/cloudSync';
 
+const REDIRECT_PENDING_KEY = 'cf_google_redirect_pending_v1';
+const REDIRECT_STATE_KEY = 'cf_google_redirect_state_v1';
+const REDIRECT_TTL_MS = 10 * 60 * 1000;
+
+type RedirectOutcome = { cred: UserCredential | null; error: unknown | null };
+let redirectOutcomePromise: Promise<RedirectOutcome> | null = null;
+
+function getRedirectOutcomeOnce(): Promise<RedirectOutcome> {
+  if (!redirectOutcomePromise) {
+    redirectOutcomePromise = getRedirectResult(auth)
+      .then((cred) => ({ cred, error: null }))
+      .catch((error) => ({ cred: null, error }));
+  }
+  return redirectOutcomePromise;
+}
+
+function extractAuthErrorCode(error: unknown): string {
+  if (error && typeof error === 'object') {
+    const rawCode = (error as { code?: unknown }).code;
+    if (typeof rawCode === 'string' && rawCode) return rawCode;
+  }
+  const msg = error instanceof Error ? error.message : String(error || '');
+  const m = msg.match(/\b(auth\/[a-z0-9-]+)\b/i);
+  if (m) return m[1].toLowerCase();
+  if (/disallowed_useragent/i.test(msg)) return 'auth/disallowed-useragent';
+  return 'auth/unknown';
+}
+
+function isCancelledAuthCode(code: string): boolean {
+  return (
+    code === 'auth/popup-closed-by-user' ||
+    code === 'auth/cancelled-popup-request' ||
+    code === 'auth/user-cancelled'
+  );
+}
+
+function isLikelyMobileOrWebView(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const isStandalone =
+    (typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(display-mode: standalone)').matches) ||
+    Boolean((navigator as { standalone?: boolean }).standalone);
+  return isStandalone || /\bwv\b|Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+}
+
+function shouldFallbackToRedirect(code: string, message: string, elapsedMs: number): boolean {
+  if (
+    code === 'auth/popup-blocked' ||
+    code === 'auth/operation-not-supported-in-this-environment'
+  ) {
+    return true;
+  }
+  if (code === 'auth/internal-error' && /popup|window|opener|blocked/i.test(message)) {
+    return true;
+  }
+  // In some Android WebViews / standalone PWAs, window.open immediately closes the popup before Google UI even loads
+  if (code === 'auth/popup-closed-by-user' && elapsedMs < 900 && isLikelyMobileOrWebView()) {
+    return true;
+  }
+  return false;
+}
+
+function readPendingRedirectTimestamp(): number {
+  try {
+    const raw = sessionStorage.getItem(REDIRECT_PENDING_KEY);
+    if (!raw) return 0;
+    const parsed = JSON.parse(raw) as { ts?: unknown };
+    const ts = Number(parsed?.ts) || 0;
+    if (!ts || Date.now() - ts > REDIRECT_TTL_MS) {
+      sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+      sessionStorage.removeItem(REDIRECT_STATE_KEY);
+      return 0;
+    }
+    return ts;
+  } catch {
+    return 0;
+  }
+}
+
+function clearPendingRedirectStorage(): void {
+  try {
+    sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+    sessionStorage.removeItem(REDIRECT_STATE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function savePendingRedirectStorage(
+  localState: Record<string, unknown>,
+  pendingRewards: OfflineRewardInput[]
+): void {
+  try {
+    sessionStorage.setItem(REDIRECT_PENDING_KEY, JSON.stringify({ ts: Date.now() }));
+    sessionStorage.setItem(
+      REDIRECT_STATE_KEY,
+      JSON.stringify({ localState, pendingRewards })
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function readPendingRedirectState(): {
+  localState?: Record<string, unknown>;
+  pendingRewards?: OfflineRewardInput[];
+} | null {
+  try {
+    const raw = sessionStorage.getItem(REDIRECT_STATE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as {
+      localState?: Record<string, unknown>;
+      pendingRewards?: OfflineRewardInput[];
+    };
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 type InboundMessage =
   | { type: 'cf:ready'; state?: Record<string, unknown>; lang?: string; pendingRewards?: OfflineRewardInput[] }
-  | { type: 'cf:auth_google'; localState?: Record<string, unknown>; pendingRewards?: OfflineRewardInput[] }
+  | {
+      type: 'cf:auth_google';
+      mode?: 'popup' | 'redirect';
+      localState?: Record<string, unknown>;
+      pendingRewards?: OfflineRewardInput[];
+    }
+  | { type: 'cf:auth_cancel' }
   | { type: 'cf:auth_logout' }
   | { type: 'cf:sync_state'; state: Record<string, unknown>; immediate?: boolean; hasPendingRewards?: boolean }
   | { type: 'cf:offline_rewards_flush'; rewards: OfflineRewardInput[]; localState?: Record<string, unknown> }
@@ -41,6 +177,8 @@ function CarromShell() {
   const rewardsFlushInFlightRef = useRef<Promise<CloudGameState | null> | null>(null);
   const iframeReadyRef = useRef(false);
   const googlePopupInFlightRef = useRef(false);
+  const redirectInFlightRef = useRef(readPendingRedirectTimestamp() > 0);
+  const pendingAuthResultRef = useRef<Record<string, unknown> | null>(null);
   const sessionPhotoBustRef = useRef<number>(Date.now());
   const photoReloadInFlightRef = useRef<Promise<void> | null>(null);
 
@@ -274,6 +412,67 @@ function CarromShell() {
   };
 
   useEffect(() => {
+    const syncAndMergeSignedInUser = async (user: User): Promise<CloudGameState | null> => {
+      let merged: CloudGameState | null = null;
+      try {
+        const cloud = await loadCloudUserSave(user);
+        merged = mergeCloudAndLocal(cloud, latestLocalStateRef.current, user);
+        const pending = pendingRewardsCacheRef.current;
+        if (!cloud) {
+          if (pending.length > 0 && isDeviceOnline()) {
+            const synced = await flushOfflineRewards(
+              user,
+              pending,
+              merged as unknown as Record<string, unknown>,
+              true
+            );
+            if (synced) merged = synced;
+          } else {
+            await saveCloudState(user, merged as unknown as Record<string, unknown>);
+          }
+        } else if (pending.length > 0 && isDeviceOnline()) {
+          const synced = await flushOfflineRewards(
+            user,
+            pending,
+            merged as unknown as Record<string, unknown>,
+            false
+          );
+          if (synced) merged = synced;
+        }
+      } catch (syncError) {
+        console.error('Post-login cloud sync failed (continuing with Google session):', syncError);
+      }
+      return merged;
+    };
+
+    const emitOrQueueAuthResult = (payload: Record<string, unknown>) => {
+      if (iframeReadyRef.current) {
+        pendingAuthResultRef.current = null;
+        postToGame(payload);
+      } else {
+        pendingAuthResultRef.current = payload;
+      }
+    };
+
+    const buildErrorResult = (error: unknown, canTryRedirect: boolean) => {
+      const code = extractAuthErrorCode(error);
+      const rawMsg = error instanceof Error ? error.message : String(error || 'Google Sign-In failed.');
+      return {
+        type: 'cf:auth_result',
+        ok: false,
+        cancelled: isCancelledAuthCode(code),
+        errorCode: code,
+        error: rawMsg,
+        domain: window.location.hostname || '',
+        canTryRedirect:
+          canTryRedirect &&
+          code !== 'auth/unauthorized-domain' &&
+          code !== 'auth/network-request-failed' &&
+          code !== 'auth/user-disabled' &&
+          code !== 'auth/web-storage-unsupported',
+      };
+    };
+
     const handleOnline = () => {
       if (iframeReadyRef.current) {
         postToGame({ type: 'cf:request_offline_rewards_flush' });
@@ -285,9 +484,67 @@ function CarromShell() {
     };
     window.addEventListener('online', handleOnline);
 
+    const wasRedirectPending = readPendingRedirectTimestamp() > 0;
+    if (wasRedirectPending) {
+      redirectInFlightRef.current = true;
+      const savedRedirectState = readPendingRedirectState();
+      if (savedRedirectState?.localState && typeof savedRedirectState.localState === 'object') {
+        latestLocalStateRef.current = savedRedirectState.localState;
+      }
+      if (Array.isArray(savedRedirectState?.pendingRewards)) {
+        mergePendingRewardsCache(savedRedirectState.pendingRewards);
+      }
+    }
+
+    void (async () => {
+      try {
+        const outcome = await getRedirectOutcomeOnce();
+        await auth.authStateReady();
+        redirectInFlightRef.current = false;
+
+        if (outcome.error) {
+          clearPendingRedirectStorage();
+          emitOrQueueAuthResult(buildErrorResult(outcome.error, false));
+          return;
+        }
+
+        const redirectUser = outcome.cred?.user || (wasRedirectPending ? auth.currentUser : null);
+        if (redirectUser) {
+          clearPendingRedirectStorage();
+          currentUserRef.current = redirectUser;
+          const merged = await syncAndMergeSignedInUser(redirectUser);
+          emitOrQueueAuthResult({
+            ...buildAuthPayload(redirectUser, merged),
+            type: 'cf:auth_result',
+            ok: true,
+          });
+          if (isDeviceOnline()) {
+            void refreshAuthPhotoOnStartup(redirectUser);
+          }
+        } else if (wasRedirectPending) {
+          clearPendingRedirectStorage();
+          emitOrQueueAuthResult({
+            type: 'cf:auth_result',
+            ok: false,
+            cancelled: false,
+            errorCode: 'auth/redirect-incomplete',
+            error: 'Google redirect sign-in did not complete.',
+            domain: window.location.hostname || '',
+            canTryRedirect: true,
+          });
+        }
+      } catch (err) {
+        redirectInFlightRef.current = false;
+        clearPendingRedirectStorage();
+        if (wasRedirectPending) {
+          emitOrQueueAuthResult(buildErrorResult(err, false));
+        }
+      }
+    })();
+
     const unsubAuth = onAuthStateChanged(auth, async (user) => {
       currentUserRef.current = user;
-      if (googlePopupInFlightRef.current) {
+      if (googlePopupInFlightRef.current || redirectInFlightRef.current) {
         return;
       }
       if (!user) {
@@ -338,36 +595,44 @@ function CarromShell() {
           if (typeof msg.lang === 'string' && msg.lang) {
             setLang(msg.lang);
           }
-          if (msg.state && typeof msg.state === 'object') {
+          if (msg.state && typeof msg.state === 'object' && !redirectInFlightRef.current && !pendingAuthResultRef.current) {
             latestLocalStateRef.current = msg.state;
           }
           if (Array.isArray(msg.pendingRewards)) {
             mergePendingRewardsCache(msg.pendingRewards);
           }
-          const user = currentUserRef.current;
-          if (user) {
-            if (isDeviceOnline()) {
-              void refreshAuthPhotoOnStartup(user);
-            }
-            try {
-              const cloud = await loadCloudUserSave(user);
-              let merged = mergeCloudAndLocal(cloud, latestLocalStateRef.current, user);
-              if (isDeviceOnline() && pendingRewardsCacheRef.current.length > 0) {
-                const synced = await flushOfflineRewards(
-                  user,
-                  undefined,
-                  merged as unknown as Record<string, unknown>,
-                  !cloud
-                );
-                if (synced) merged = synced;
-              }
-              postToGame(buildAuthPayload(user, merged));
-            } catch (error) {
-              console.error('Initial cloud load failed:', error);
-              postToGame(buildAuthPayload(user, null));
-            }
+          if (redirectInFlightRef.current) {
+            postToGame({ type: 'cf:auth_status', status: 'completing_redirect' });
+          } else if (pendingAuthResultRef.current) {
+            const queued = pendingAuthResultRef.current;
+            pendingAuthResultRef.current = null;
+            postToGame(queued);
           } else {
-            postToGame(buildAuthPayload(null, null));
+            const user = currentUserRef.current;
+            if (user) {
+              if (isDeviceOnline()) {
+                void refreshAuthPhotoOnStartup(user);
+              }
+              try {
+                const cloud = await loadCloudUserSave(user);
+                let merged = mergeCloudAndLocal(cloud, latestLocalStateRef.current, user);
+                if (isDeviceOnline() && pendingRewardsCacheRef.current.length > 0) {
+                  const synced = await flushOfflineRewards(
+                    user,
+                    undefined,
+                    merged as unknown as Record<string, unknown>,
+                    !cloud
+                  );
+                  if (synced) merged = synced;
+                }
+                postToGame(buildAuthPayload(user, merged));
+              } catch (error) {
+                console.error('Initial cloud load failed:', error);
+                postToGame(buildAuthPayload(user, null));
+              }
+            } else {
+              postToGame(buildAuthPayload(null, null));
+            }
           }
           postToGame({
             type: 'cf:pwa_state',
@@ -386,57 +651,85 @@ function CarromShell() {
           if (Array.isArray(msg.pendingRewards)) {
             mergePendingRewardsCache(msg.pendingRewards);
           }
+          if (!isDeviceOnline()) {
+            postToGame({
+              type: 'cf:auth_result',
+              ok: false,
+              cancelled: false,
+              errorCode: 'auth/network-request-failed',
+              error: 'No internet connection.',
+              domain: window.location.hostname || '',
+              canTryRedirect: false,
+            });
+            break;
+          }
+
+          const triggerRedirectAuth = async (): Promise<void> => {
+            savePendingRedirectStorage(latestLocalStateRef.current, pendingRewardsCacheRef.current);
+            postToGame({ type: 'cf:auth_status', status: 'redirecting' });
+            redirectInFlightRef.current = true;
+            try {
+              await signInWithRedirect(auth, googleProvider);
+              // Give the browser time to perform full-page navigation; clear if blocked without throw
+              setTimeout(() => {
+                if (redirectInFlightRef.current) {
+                  redirectInFlightRef.current = false;
+                  clearPendingRedirectStorage();
+                  postToGame({
+                    type: 'cf:auth_result',
+                    ok: false,
+                    cancelled: false,
+                    errorCode: 'auth/redirect-blocked',
+                    error: 'Browser prevented Google redirect navigation.',
+                    domain: window.location.hostname || '',
+                    canTryRedirect: true,
+                  });
+                }
+              }, 4500);
+            } catch (redirectError) {
+              redirectInFlightRef.current = false;
+              clearPendingRedirectStorage();
+              postToGame(buildErrorResult(redirectError, false));
+            }
+          };
+
+          if (msg.mode === 'redirect') {
+            await triggerRedirectAuth();
+            break;
+          }
+
           googlePopupInFlightRef.current = true;
+          const popupStartedAt = Date.now();
           try {
             const cred = await signInWithPopup(auth, googleProvider);
             const user = cred.user;
             currentUserRef.current = user;
-            let merged: CloudGameState | null = null;
-            try {
-              const cloud = await loadCloudUserSave(user);
-              merged = mergeCloudAndLocal(cloud, latestLocalStateRef.current, user);
-              const pending = pendingRewardsCacheRef.current;
-              if (!cloud) {
-                if (pending.length > 0 && isDeviceOnline()) {
-                  const synced = await flushOfflineRewards(
-                    user,
-                    pending,
-                    merged as unknown as Record<string, unknown>,
-                    true
-                  );
-                  if (synced) merged = synced;
-                } else {
-                  await saveCloudState(user, merged as unknown as Record<string, unknown>);
-                }
-              } else if (pending.length > 0 && isDeviceOnline()) {
-                const synced = await flushOfflineRewards(
-                  user,
-                  pending,
-                  merged as unknown as Record<string, unknown>,
-                  false
-                );
-                if (synced) merged = synced;
-              }
-            } catch (syncError) {
-              console.error('Post-login cloud sync failed (continuing with Google session):', syncError);
-            }
+            const merged = await syncAndMergeSignedInUser(user);
             postToGame({
               ...buildAuthPayload(user, merged),
               type: 'cf:auth_result',
               ok: true,
             });
           } catch (error) {
-            const errMsg = error instanceof Error ? error.message : 'Google Sign-In failed.';
-            const cancelled = errMsg.includes('popup-closed-by-user') || errMsg.includes('cancelled-popup-request');
-            postToGame({
-              type: 'cf:auth_result',
-              ok: false,
-              cancelled,
-              error: errMsg,
-            });
+            const code = extractAuthErrorCode(error);
+            const errMsg = error instanceof Error ? error.message : String(error || 'Google Sign-In failed.');
+            const elapsedMs = Date.now() - popupStartedAt;
+            if (shouldFallbackToRedirect(code, errMsg, elapsedMs)) {
+              googlePopupInFlightRef.current = false;
+              await triggerRedirectAuth();
+              break;
+            }
+            postToGame(buildErrorResult(error, true));
           } finally {
             googlePopupInFlightRef.current = false;
           }
+          break;
+        }
+
+        case 'cf:auth_cancel': {
+          googlePopupInFlightRef.current = false;
+          redirectInFlightRef.current = false;
+          clearPendingRedirectStorage();
           break;
         }
 
@@ -450,7 +743,10 @@ function CarromShell() {
           }
           await flushCloudSave();
           await signOut(auth);
+          clearPendingRedirectStorage();
           currentUserRef.current = null;
+          latestLocalStateRef.current = {};
+          pendingRewardsCacheRef.current = [];
           postToGame(buildAuthPayload(null, null));
           break;
         }
