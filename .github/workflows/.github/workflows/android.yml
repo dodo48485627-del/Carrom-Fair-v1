@@ -1,0 +1,27 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci || npm install
+      - run: npm run build
+      - run: |
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Carrom Fair" "com.example.carromfair" --web-dir=dist || true
+          npx cap add android || true
+          npx cap sync android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carrom-fair-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
